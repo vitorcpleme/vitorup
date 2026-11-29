@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#08222a">
+<title>Horários UP</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Horários UP">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, festival: quick to read at 4am on a dance floor
+   IDEA the festival wristband + timetable board pinned at the bar
+   PICTURE a striped sunrise over the Pratigi sea, sun painted in the stage colours
+   COLOUR deep ocean night / sand by day; each stage owns one bright colour
+   TYPE Unbounded for titles and times, Manrope for names
+   LAYOUT short sunrise band, sticky tabs + day chips, then the live content */
+:root{color-scheme:light dark;--bg:light-dark(#f5eee1,#08222a);--sf:light-dark(#fffaf1,#0f313b);--sf2:light-dark(#ece3d2,#143c47);--ink:light-dark(#16201f,#f3efe6);--mut:light-dark(#5b6966,#a3bcbd);--line:light-dark(#dccfb8,#1f4b56);--sea:light-dark(#0f5f6b,#0b3d48);--on:#1a1208}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+.hero{position:relative;height:168px;overflow:hidden;background:linear-gradient(#0a2c3a,#2f4c62 70%,#0f5f6b 70%,#08222a)}
+.hero .sun{position:absolute;right:max(4vw,16px);bottom:30%;width:150px;height:76px}
+.hero .wv{position:absolute;left:0;right:0;bottom:0;height:30%;width:100%}
+.hero .t{position:absolute;left:max(4vw,16px);right:180px;top:20px;color:#fff8ec}
+@media(max-width:520px){.hero{height:186px}.hero .t{right:16px;top:14px}.hero .sun{width:96px;height:49px}}
+.hero h1{font:800 clamp(28px,7vw,44px)/1.05 Unbounded,system-ui,sans-serif;margin:0;letter-spacing:-.02em}
+.hero p{margin:4px 0 0;font-weight:700;opacity:.9}
+.bar{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(4vw,16px) 8px}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--sf2);border-radius:14px;padding:4px}
+.tabs button{border:0;background:none;border-radius:10px;min-height:40px;font-weight:800;font-size:15px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.days{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}
+.days::-webkit-scrollbar{display:none}
+.days button{flex:none;border:1px solid var(--line);background:var(--sf);border-radius:12px;padding:5px 11px;min-height:44px;cursor:pointer;text-align:left;line-height:1.1}
+.days button b{display:block;font:600 14px Unbounded,sans-serif}
+.days button span{font-size:13px;color:var(--mut);font-weight:700}
+.days button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.days button[aria-pressed=true] span{color:inherit;opacity:.75}
+main{padding:14px max(4vw,16px) 40px;max-width:1240px;margin:0 auto}
+.view[hidden]{display:none}
+.clock{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 16px;margin-bottom:10px}
+.clock .big{font:800 clamp(40px,12vw,64px)/1 Unbounded,sans-serif;letter-spacing:-.03em;white-space:nowrap}
+.clock .lbl{color:var(--mut);font-weight:700;font-size:14px}
+.live{border:0;border-radius:999px;padding:0 16px;min-height:44px;font-weight:800;cursor:pointer;background:var(--sf2)}
+.live.on{background:#ff5b3a;color:#fff}
+input[type=range]{width:100%;accent-color:#ff5b3a;height:44px;margin:0}
+.ticks{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin:-6px 2px 14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.card{background:var(--sf);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:grid;grid-template-columns:10px 1fr}
+.card .c{background:var(--c)}
+.card .in{padding:12px 14px 14px}
+.card h3{margin:0 0 6px;font:600 13px Unbounded,sans-serif;color:var(--mut)}
+.now{display:flex;gap:10px;align-items:start;justify-content:space-between}
+.now .n{font-size:clamp(21px,5.6vw,26px);font-weight:800;line-height:1.12}
+.now .tm{font-size:14px;color:var(--mut);font-weight:700;white-space:nowrap;margin-top:2px}
+.prog{height:6px;border-radius:6px;background:var(--sf2);margin:10px 0 10px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--c)}
+.nx{font-size:15px;color:var(--mut)}
+.nx b{color:var(--ink)}
+.off .n{color:var(--mut);font-size:19px}
+.star{flex:none;border:0;background:none;width:44px;height:44px;margin:-8px -10px -8px 0;cursor:pointer;display:grid;place-items:center;color:var(--mut)}
+.star svg{width:24px;height:24px}
+.star.on{color:#ffbf1f}
+.stagefilter{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.stagefilter button{border:1px solid var(--line);background:var(--sf);border-radius:999px;padding:0 12px 0 8px;min-height:36px;font-weight:700;font-size:14px;cursor:pointer;display:flex;align-items:center;gap:6px}
+.stagefilter button i{width:14px;height:14px;border-radius:50%;background:var(--c)}
+.stagefilter button[aria-pressed=false]{opacity:.45}
+.hint{font-size:14px;color:var(--mut);margin:0 0 10px}
+.gridwrap{overflow:auto;max-height:calc(100svh - var(--barh,140px) - 24px);border:1px solid var(--line);border-radius:16px;background:var(--sf);overscroll-behavior:contain}
+.grid{display:grid;position:relative}
+.gh{position:sticky;top:0;z-index:5;background:var(--sf);border-bottom:1px solid var(--line);padding:8px 6px;font:600 13px Unbounded,sans-serif;display:flex;align-items:center;gap:6px}
+.gh i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.tcol{position:sticky;left:0;z-index:4;background:var(--sf);border-right:1px solid var(--line)}
+.tcol span{position:absolute;left:0;right:4px;text-align:right;font-size:13px;color:var(--mut);transform:translateY(-50%);font-variant-numeric:tabular-nums}
+.col{position:relative;border-right:1px solid var(--line)}
+.hl{position:absolute;left:0;right:0;border-top:1px solid var(--line);opacity:.6}
+.blk{position:absolute;left:4px;right:4px;border:0;border-radius:9px;background:var(--c);color:var(--on);padding:4px 8px;text-align:left;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-start}
+.blk b{font-size:14px;line-height:1.15;font-weight:800}
+.blk small{font-size:13px;font-weight:700;opacity:.75;white-space:nowrap}
+.blk.fav{box-shadow:inset 0 0 0 3px var(--on)}
+.blk.fav b::before{content:"★ "}
+.blk.tba{background:repeating-linear-gradient(135deg,var(--c) 0 8px,color-mix(in srgb,var(--c) 70%,#fff) 8px 16px)}
+.nowline{position:absolute;left:0;right:0;height:2px;background:#ff2d55;z-index:3;pointer-events:none}
+.nowline::before{content:"";position:absolute;left:-4px;top:-4px;width:10px;height:10px;border-radius:50%;background:#ff2d55}
+.search{width:100%;border:1px solid var(--line);background:var(--sf);border-radius:14px;padding:12px 14px;font-size:17px;min-height:48px;margin-bottom:12px}
+.search:focus-visible,button:focus-visible{outline:3px solid #ff5b3a;outline-offset:2px}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.row{display:grid;grid-template-columns:8px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--sf);border:1px solid var(--line);border-radius:14px;padding:8px 10px 8px 0;overflow:hidden}
+.row .c{align-self:stretch;background:var(--c);margin:-8px 0}
+.row .go{border:0;background:none;padding:0;text-align:left;cursor:pointer;min-height:40px}
+.row .go b{display:block;font-weight:800;font-size:16px;line-height:1.2}
+.row .go span{font-size:14px;color:var(--mut);font-weight:700}
+.row .clash{display:block;color:#e0412a;font-size:13px;font-weight:800;margin-top:2px}
+.dayh{font:600 14px Unbounded,sans-serif;margin:14px 0 2px;color:var(--mut)}
+.empty{background:var(--sf);border:1px dashed var(--line);border-radius:16px;padding:22px;text-align:center;color:var(--mut)}
+.note{font-size:13px;color:var(--mut);margin-top:22px}
+.tools{background:var(--sf);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:14px;display:grid;gap:10px}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:800;cursor:pointer;min-height:44px}
+.sw input{appearance:none;width:50px;height:30px;border-radius:999px;background:var(--sf2);border:1px solid var(--line);position:relative;cursor:pointer;flex:none;margin:0}
+.sw input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--mut);transition:left .2s}
+.sw input:checked{background:#ff5b3a;border-color:#ff5b3a}
+.sw input:checked::after{left:23px;background:#fff}
+.sw small{display:block;font-weight:600;color:var(--mut);font-size:14px}
+.tbtns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:1px solid var(--line);background:var(--sf2);border-radius:12px;min-height:44px;padding:0 14px;font-weight:800;cursor:pointer}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.tnote{font-size:14px;color:var(--mut);margin:0}
+.alerts{position:fixed;left:0;right:0;bottom:0;z-index:50;padding:0 max(4vw,12px) max(12px,env(safe-area-inset-bottom));display:grid;gap:8px;justify-items:center;pointer-events:none}
+.al{pointer-events:auto;width:min(520px,100%);background:var(--ink);color:var(--bg);border-radius:18px;padding:14px 16px;display:grid;grid-template-columns:8px 1fr;gap:12px;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+.al .c{background:var(--c);border-radius:4px}
+.al p{margin:0 0 2px;font-size:14px;font-weight:700;opacity:.8}
+.al b{display:block;font-size:20px;line-height:1.15}
+.al .tbtns{margin-top:10px}
+.al .btn{background:transparent;color:inherit;border-color:color-mix(in srgb,var(--bg) 35%,transparent)}
+.al .btn.pri{background:var(--bg);color:var(--ink)}
+@media (prefers-reduced-motion:no-preference){.al{animation:up .35s ease-out}}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:no-preference){.prog i{transition:width .4s}.sunr{animation:rise 1.4s ease-out both}}
+@keyframes rise{from{transform:translateY(30px)}to{transform:none}}
+</style>
+</head>
+<body>
+<header class="hero">
+<svg class="sun" viewBox="238 42 124 63" aria-hidden="true">
+<defs>
+<linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffbf1f"/><stop offset="1" stop-color="#ff5b3a"/></linearGradient>
+<clipPath id="sc"><circle cx="300" cy="104" r="62"/></clipPath>
+</defs>
+<g class="sunr"><g clip-path="url(#sc)"><rect x="230" y="40" width="140" height="70" fill="url(#sun)"/><g fill="#0a2c3a" id="stripes"></g></g></g>
+</svg>
+<svg class="wv" aria-hidden="true"><defs><pattern id="wp" width="60" height="12" patternUnits="userSpaceOnUse"><path d="M6 8q10 -4 20 0M36 3q10 -4 20 0" fill="none" stroke="#7fd1c9" stroke-width="1.4" stroke-linecap="round" opacity=".55"/></pattern></defs><rect width="100%" height="100%" fill="url(#wp)"/></svg>
+<div class="t"><h1>Horários UP</h1><p>Universo Paralello · Pratigi, 27/12 a 03/01</p></div>
+</header>
+
+<div class="bar">
+<div class="tabs" role="tablist">
+<button role="tab" data-v="agora" aria-selected="true">Agora</button>
+<button role="tab" data-v="grade" aria-selected="false">Grade</button>
+<button role="tab" data-v="busca" aria-selected="false">Busca</button>
+<button role="tab" data-v="meus" aria-selected="false">Meus ★</button>
+</div>
+<div class="days" id="days"></div>
+</div>
+
+<main>
+<section class="view" id="v-agora">
+<div class="clock"><div><div class="lbl" id="clockLbl"></div><div class="big" id="clockBig"></div></div><button class="live" id="liveBtn">Ao vivo</button></div>
+<input type="range" id="slider" step="15" aria-label="Escolha o horário">
+<div class="ticks" id="ticks"></div>
+<div class="cards" id="cards"></div>
+</section>
+
+<section class="view" id="v-grade" hidden>
+<div class="stagefilter" id="filter"></div>
+<p class="hint">Toque num set para marcar ★. A linha vermelha é a hora atual.</p>
+<div class="gridwrap"><div class="grid" id="grid"></div></div>
+</section>
+
+<section class="view" id="v-busca" hidden>
+<input class="search" id="q" type="search" placeholder="Buscar DJ" autocomplete="off" aria-label="Buscar DJ">
+<ul class="list" id="results"></ul>
+</section>
+
+<section class="view" id="v-meus" hidden>
+<div class="tools">
+<label class="sw" for="alertOn"><span>Aviso 30 min antes<small>Aparece com o app aberto na tela</small></span><input type="checkbox" id="alertOn"></label>
+<div class="tbtns"><button class="btn" id="demoBtn">Ver exemplo do aviso</button><button class="btn pri" id="icsBtn">Adicionar à agenda</button><button class="btn" id="icsAll" hidden>Enviar todos de novo</button></div>
+<p class="tnote" id="icsNote"></p>
+</div>
+<ul class="list" id="favs"></ul>
+</section>
+
+<p class="note">Cada dia vai de 00:00 a 24:00. Sets que atravessam a meia-noite aparecem nos dois dias. Horário da Bahia. Fonte: line-ups oficiais do Main Floor e do Beach Club (UP19).</p>
+</main>
+<div class="alerts" id="alerts" aria-live="assertive"></div>
+
+<script>
+{
+const STAGES=[
+{id:"mf",name:"Main Floor",c:"#ff5b3a",days:{
+0:`14:00-16:00 DOOZIE
+16:00-18:00 VINTAGE CULTURE
+18:00-20:00 ALOK
+20:00-21:30 ALOK B2B VINTAGE CULTURE
+21:30-23:30 VOLKODER
+23:30-24:00 VICTOR RUIZ`,
+1:`00:00-01:30 VICTOR RUIZ
+01:30-03:30 DEPARTAMENTO
+03:30-05:30 ILLUSIONIZE
+05:30-07:00 DJ GLEN B2B NANA TORRES
+15:00-16:00 LOGICA
+16:00-18:00 CHARLOTTE DE WITTE
+18:00-19:30 AGE OF ACID
+19:30-21:00 GMS
+21:00-22:30 AVALON
+22:30-24:00 AJJA`,
+2:`00:00-01:00 AJJA
+01:00-03:00 BURN IN NOISE
+03:00-04:30 AVAN7
+04:30-06:00 EDDIE BITTAR
+10:00-11:30 OHM
+11:30-13:00 ADALAMOON
+13:00-14:30 V. FALABELLA
+14:30-16:30 PHAXE
+16:30-18:30 BLAZY
+18:30-20:30 LABIRINTO B2B MACEDO
+20:30-22:00 INSIDE MIND
+22:00-24:00 NEVERMIND`,
+3:`00:00-01:30 KONEBU
+01:30-03:00 DHATRI
+03:00-04:30 KRAPUL
+04:30-06:00 GARNET
+10:00-11:30 DHARMA OHM
+11:30-13:00 SIGHTER
+13:00-14:30 AURAVORTEX
+14:30-15:30 DUST PILOTS
+15:30-17:00 BECKER
+17:00-19:00 ALTRUISM
+19:00-20:30 SPECTRA SONICS
+20:30-22:00 JUMPSTREET
+22:00-24:00 SHOVE B2B ABSTRACT MACHINE`,
+4:`00:00-01:30 YARA
+01:30-03:00 UMBER VAMBER
+03:00-04:30 PHAGOS SONNUS
+04:30-06:00 GAHARA
+10:00-11:30 DJ BOSSE
+11:30-13:00 CRONOCOPS
+13:00-14:30 PORAT
+14:30-16:00 FERNANDA PISTELLI
+16:00-18:00 FREEDOM FIGHTERS
+22:00-24:00 DOKSU`,
+5:`00:00-02:00 ELECTRIC UNIVERSE
+02:00-04:00 DICKSTER
+04:00-05:30 MAD MAXX
+05:30-07:00 DJANTRIX
+07:00-08:30 EKANTA
+08:30-10:30 VEGAS
+10:30-12:00 VERMONT
+12:00-13:30 PANDORA
+13:30-15:00 PARTYMONSTER
+15:00-16:30 QUEROX
+16:30-18:00 SONIC MASSALA
+18:00-19:30 WAIO
+19:30-21:00 KOBOT
+21:00-22:30 NORTHEN LIGHTS
+22:30-24:00 CLAUDINHO BRASIL`,
+6:`00:00-02:00 GR-87
+07:00-09:00 TBC
+09:00-11:00 GROUNDBASS
+11:00-13:00 EMOK
+13:00-15:00 MORTEN GRANAU
+15:00-17:00 SPHERA
+17:00-19:00 ANNA B2B THATHA
+19:00-21:00 INDIRA PAGANOTTO
+21:00-24:00 SWARUP`}},
+{id:"bc",name:"Beach Club",c:"#ffbf1f",days:{
+0:`12:00-13:30 NEOCLASSIC
+13:30-15:00 GABRIEL BRASIL
+15:00-16:30 SHOPLIFT (VOR)
+16:30-18:00 BELISA
+18:00-19:30 JULA`,
+1:`07:00-08:30 EDER
+08:30-10:00 THIAGO HADDAD
+10:00-11:30 NECO
+11:30-13:00 HIGOR
+13:00-14:30 SOMETHING ELSE B2B BHASKAR
+14:30-16:00 THE FELLAS
+16:00-17:30 COPINI
+17:30-19:00 VICTOR LOU B2B BLAZY`,
+2:`07:00-08:30 CAIO FOGLIENI
+08:30-10:00 PEROTE
+10:00-11:30 BE
+11:30-13:00 FEL C
+13:00-14:30 ETTA
+14:30-16:00 ADNAN SHARIFF
+16:00-19:00 DJ MARKY`,
+3:`07:00-08:00 DJ CRIS COSTA
+08:00-09:30 MARCELLO PAULISTA
+09:30-11:00 LOW DISCO
+11:00-12:30 PHELIPE CARVALHO
+12:30-14:00 BREAKING BEATTZ
+14:00-15:30 GIU
+15:30-17:00 MOJJO
+17:00-19:00 GABE`,
+4:`07:00-08:30 ANCESTRALL
+08:30-10:00 TARCISIO
+10:00-11:30 KOJOK
+11:30-13:00 NIHANNA
+13:00-14:30 LYRAN
+14:30-16:00 GROUNDBASS
+16:00-17:30 KHAINZ
+17:30-19:00 VEGAS`,
+5:`06:30-08:30 TBA
+08:30-10:00 RICHARD VAN EGMOND
+10:00-11:30 RAISSA RAFAELLI
+11:30-13:00 ANTONY
+13:00-14:30 SONNERO
+14:30-16:00 SANIO
+16:00-17:30 DOT
+17:30-19:00 EVOKINGS`,
+6:`06:30-07:00 TBA
+07:00-08:30 LUCAS DA MATTA
+08:30-10:00 ORGAPULSE B2B RUKAT
+10:00-11:30 BRUNO AFTERALL
+11:30-13:00 JOHN WOODS
+13:00-14:30 AFTERCLAPP
+14:30-16:00 ZARO
+16:00-17:30 SOLARCE BROTHERS
+17:30-19:00 MECA`,
+7:`07:00-09:00 TBA
+09:00-11:00 FLOWW B2B SARAH B
+11:00-12:30 NATT NEVILLE
+12:30-14:00 ATTENA
+14:00-15:30 MAVIE
+15:30-17:00 CLARI ANN
+17:00-19:00 ALINE ROCHA`}}
+];
+const WD=["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
+const BASE=Date.UTC(2026,11,27,3,0);/* 27/12/2026 00:00 em Brasília/Bahia (UTC-3) */
+const DAYSTART=0;/* cada dia vai de 00:00 a 24:00 */
+const PX=64;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const hm=t=>{t=((t%1440)+1440)%1440;return String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0")};
+const dateOf=d=>{const x=new Date(BASE+d*864e5);return{wd:WD[(x.getUTCDay())],dm:String(x.getUTCDate()).padStart(2,"0")+"/"+String(x.getUTCMonth()+1).padStart(2,"0")}};
+const toMin=s=>{const[h,m]=s.split(":").map(Number);return h*60+m};
+const isTBA=n=>n==="TBA"||n==="TBC";
+const label=n=>isTBA(n)?"A confirmar":n;
+
+/* monta os sets com tempo absoluto (min desde 27/12 00:00) e junta sets cortados à meia-noite */
+const SETS=[];
+for(const st of STAGES){
+  let list=[];
+  for(const[d,txt]of Object.entries(st.days)){
+    for(const line of txt.split("\n")){
+      const m=line.match(/^(\d\d:\d\d)-(\d\d:\d\d) (.+)$/);if(!m)continue;
+      const s=+d*1440+toMin(m[1]),e=+d*1440+toMin(m[2]);
+      list.push({st,name:m[3].trim(),s,e});
+    }
+  }
+  list.sort((a,b)=>a.s-b.s);
+  const merged=[];
+  for(const x of list){const p=merged[merged.length-1];if(p&&p.name===x.name&&p.e===x.s)p.e=x.e;else merged.push(x)}
+  for(const x of merged){x.id=st.id+"-"+x.s;x.day=Math.floor((x.s-DAYSTART)/1440);SETS.push(x)}
+}
+const DAYS=[...new Set(SETS.map(x=>x.day))].sort((a,b)=>a-b);
+const inDay=(x,d)=>x.s<(d+1)*1440&&x.e>d*1440;
+const range=d=>{const ss=SETS.filter(x=>inDay(x,d));return[Math.max(d*1440,Math.floor(Math.min(...ss.map(x=>x.s))/60)*60),Math.min((d+1)*1440,Math.ceil(Math.max(...ss.map(x=>x.e))/60)*60)]};
+const dayOfT=t=>Math.floor((t-DAYSTART)/1440);
+
+/* estado salvo no aparelho */
+const load=(k,f)=>{try{const v=localStorage.getItem("up:"+k);return v?JSON.parse(v):f}catch(e){return f}};
+const save=(k,v)=>{try{localStorage.setItem("up:"+k,JSON.stringify(v))}catch(e){}};
+let favs=new Set(load("favs",[]));
+let hidden=new Set(load("hidden",[]));
+let view=load("view","agora");
+const nowT=()=>(Date.now()-BASE)/6e4;
+const FEST=[Math.min(...SETS.map(x=>x.s)),Math.max(...SETS.map(x=>x.e))];
+const inFest=()=>{const n=nowT();return n>=FEST[0]-120&&n<=FEST[1]};
+let live=inFest();
+let t=live?Math.floor(nowT()):1140;/* fora do festival abre em Dom 27/12, 19:00 */
+let day=dayOfT(t);if(!DAYS.includes(day))day=DAYS[0];
+
+const starSvg='<svg viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z" fill="currentColor"/></svg>';
+const starOff='<svg viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+const starBtn=x=>`<button class="star${favs.has(x.id)?" on":""}" data-fav="${x.id}" aria-label="${favs.has(x.id)?"Remover dos":"Adicionar aos"} meus">${favs.has(x.id)?starSvg:starOff}</button>`;
+const toggleFav=id=>{favs.has(id)?favs.delete(id):favs.add(id);save("favs",[...favs]);render()};
+
+/* desenho do sol listrado e das ondas */
+$("#stripes").innerHTML=[0,1,2,3,4].map(i=>`<rect x="230" y="${78+i*7}" width="140" height="${1.5+i*.9}"/>`).join("");
+
+function renderDays(){
+  const el=$("#days");el.innerHTML=DAYS.map(d=>{const o=dateOf(d);return`<button data-day="${d}" aria-pressed="${d===day}"><b>${o.dm}</b><span>${o.wd}</span></button>`}).join("");
+  const sel=el.querySelector("[aria-pressed=true]");if(sel){const l=sel.offsetLeft-el.offsetLeft;if(l<el.scrollLeft||l+sel.offsetWidth>el.scrollLeft+el.clientWidth)el.scrollLeft=l-40}
+  document.documentElement.style.setProperty("--barh",$(".bar").offsetHeight+"px");
+}
+function renderAgora(){
+  if(live)t=Math.floor(nowT());
+  const[a,b]=range(day);
+  const sl=$("#slider");sl.min=a;sl.max=b-15;
+  if(!live&&(t<a||t>b-15)){t=Math.min(Math.max(t,a),b-15)}
+  sl.value=t;
+  const o=dateOf(Math.floor(t/1440));
+  $("#clockLbl").textContent=(live?"Ao vivo · ":"")+o.wd+" "+o.dm;
+  $("#clockBig").textContent=hm(Math.floor(t));
+  const lb=$("#liveBtn");lb.classList.toggle("on",live);
+  if(inFest()){lb.textContent=live?"Ao vivo":"Voltar ao vivo";lb.disabled=false}
+  else{const dd=Math.ceil((FEST[0]-nowT())/1440);lb.textContent=dd>0?`Faltam ${dd} dias`:"Festival encerrado";lb.disabled=true}
+  const ticks=[];for(let x=a;x<=b;x+=Math.max(180,Math.round((b-a)/5/60)*60))ticks.push(`<span>${hm(x).slice(0,2)}h</span>`);
+  $("#ticks").innerHTML=ticks.join("");
+  $("#cards").innerHTML=STAGES.filter(s=>!hidden.has(s.id)).map(st=>{
+    const ss=SETS.filter(x=>x.st===st);
+    const cur=ss.find(x=>x.s<=t&&t<x.e);
+    const nx=ss.find(x=>x.s>(cur?cur.s:t)&&x.s>=t);
+    const nxTxt=nx?`${cur&&nx.s===cur.e?"Depois":"Próximo"}: <b>${esc(label(nx.name))}</b> às ${hm(nx.s)}${dayOfT(nx.s)!==dayOfT(t)?" ("+dateOf(Math.floor(nx.s/1440)).dm+")":""}`:"Sem mais sets neste palco";
+    if(cur){const p=Math.round((t-cur.s)/(cur.e-cur.s)*100);
+      return`<article class="card" style="--c:${st.c}"><div class="c"></div><div class="in"><h3>${esc(st.name)}</h3>
+      <div class="now"><div><div class="n">${esc(label(cur.name))}</div><div class="tm">${hm(cur.s)} – ${hm(cur.e)}</div></div>${starBtn(cur)}</div>
+      <div class="prog"><i style="width:${p}%"></i></div><div class="nx">${nxTxt}</div></div></article>`}
+    return`<article class="card off" style="--c:${st.c}"><div class="c"></div><div class="in"><h3>${esc(st.name)}</h3>
+      <div class="now"><div class="n">Palco em pausa</div></div><div class="prog"><i style="width:0"></i></div><div class="nx">${nxTxt}</div></div></article>`;
+  }).join("")||`<div class="empty">Nenhum palco selecionado. Ligue algum na aba Grade.</div>`;
+}
+function renderGrade(){
+  $("#filter").innerHTML=STAGES.map(s=>`<button data-stage="${s.id}" aria-pressed="${!hidden.has(s.id)}" style="--c:${s.c}"><i></i>${esc(s.name)}</button>`).join("");
+  const vis=STAGES.filter(s=>!hidden.has(s.id));
+  const[a,b]=range(day);const H=(b-a)/60*PX;
+  const g=$("#grid");
+  g.style.gridTemplateColumns=`52px repeat(${vis.length},minmax(150px,1fr))`;
+  let html=`<div class="gh tcol" style="z-index:6"></div>`+vis.map(s=>`<div class="gh" style="--c:${s.c}"><i></i>${esc(s.name)}</div>`).join("");
+  let tc="";for(let x=a;x<=b;x+=60)tc+=`<span style="top:${(x-a)/60*PX}px${x===a?";transform:none":""}">${hm(x)}</span>`;
+  html+=`<div class="tcol" style="height:${H}px;position:sticky">${tc}</div>`;
+  const lines=Array.from({length:(b-a)/60+1},(_,i)=>`<div class="hl" style="top:${i*PX}px"></div>`).join("");
+  for(const s of vis){
+    const blks=SETS.filter(x=>x.st===s&&inDay(x,day)).map(x=>{const s0=Math.max(x.s,a),e0=Math.min(x.e,b),top=(s0-a)/60*PX,h=(e0-s0)/60*PX-3;
+      return`<button class="blk${favs.has(x.id)?" fav":""}${isTBA(x.name)?" tba":""}" data-fav="${x.id}" style="top:${top+1}px;height:${h}px;--c:${s.c}" aria-label="${esc(label(x.name))}, ${hm(x.s)} a ${hm(x.e)}"><b>${esc(label(x.name))}</b>${h>36?`<small>${hm(x.s)}–${hm(x.e)}</small>`:""}</button>`}).join("");
+    html+=`<div class="col" style="height:${H}px">${lines}${blks}</div>`;
+  }
+  g.innerHTML=html;
+  const n=nowT();
+  if(n>=a&&n<=b&&vis.length){const nl=document.createElement("div");nl.className="nowline";nl.style.top=(g.querySelector(".col").offsetTop+(n-a)/60*PX)+"px";g.appendChild(nl)}
+}
+const rowHtml=(x,clash)=>{const o=dateOf(Math.floor(x.s/1440));
+  return`<li class="row" style="--c:${x.st.c}"><div class="c"></div><button class="go" data-go="${x.s}"><b>${esc(label(x.name))}</b><span>${esc(x.st.name)} · ${o.wd} ${o.dm}, ${hm(x.s)}–${hm(x.e)}</span>${clash?`<span class="clash">Choca com ${esc(clash)}</span>`:""}</button>${starBtn(x)}</li>`};
+function renderBusca(){
+  const q=$("#q").value.trim().toLowerCase();
+  const r=SETS.filter(x=>!isTBA(x.name)&&(!q||x.name.toLowerCase().includes(q)||x.st.name.toLowerCase().includes(q))).sort((a,b)=>a.name.localeCompare(b.name,"pt")||a.s-b.s);
+  $("#results").innerHTML=r.length?r.map(x=>rowHtml(x)).join(""):`<li class="empty">Nenhum DJ com “${esc(q)}”.</li>`;
+}
+function renderMeus(){
+  if(typeof updateIcsUi==="function")updateIcsUi();
+  const f=SETS.filter(x=>favs.has(x.id)).sort((a,b)=>a.s-b.s);
+  if(!f.length){$("#favs").innerHTML=`<li class="empty">Marque ★ nos sets que você não quer perder. Eles aparecem aqui em ordem, com aviso quando dois se chocam.</li>`;return}
+  let out="",last=null;
+  for(const x of f){
+    if(x.day!==last){const o=dateOf(x.day);out+=`<li class="dayh">${o.wd} ${o.dm}</li>`;last=x.day}
+    const c=f.filter(y=>y!==x&&y.s<x.e&&x.s<y.e).map(y=>y.name+" ("+y.st.name+")").join(", ");
+    out+=rowHtml(x,c);
+  }
+  $("#favs").innerHTML=out;
+}
+function render(){
+  for(const b of document.querySelectorAll(".tabs button"))b.setAttribute("aria-selected",b.dataset.v===view);
+  for(const s of document.querySelectorAll(".view"))s.hidden=s.id!=="v-"+view;
+  $("#days").style.display=(view==="agora"||view==="grade")?"":"none";
+  renderDays();
+  if(view==="agora")renderAgora();
+  if(view==="grade")renderGrade();
+  if(view==="busca")renderBusca();
+  if(view==="meus")renderMeus();
+}
+document.addEventListener("click",e=>{
+  const tab=e.target.closest(".tabs button");if(tab){view=tab.dataset.v;save("view",view);render();if(view==="grade")scrollGrid();return}
+  const f=e.target.closest("[data-fav]");if(f){toggleFav(f.dataset.fav);return}
+  const d=e.target.closest("[data-day]");if(d){day=+d.dataset.day;if(view==="agora"){live=false;const tod=((Math.floor(t)%1440)+1440)%1440,[a,b]=range(day);t=day*1440+tod+(tod<DAYSTART?1440:0);t=Math.max(a,Math.min(t,b-15))}render();if(view==="grade")scrollGrid();return}
+  const st=e.target.closest("[data-stage]");if(st){const id=st.dataset.stage;hidden.has(id)?hidden.delete(id):hidden.add(id);save("hidden",[...hidden]);render();return}
+  const g=e.target.closest("[data-go]");if(g){t=+g.dataset.go;live=false;day=dayOfT(t);view="agora";save("view",view);render();window.scrollTo({top:0});return}
+  if(e.target.closest("#liveBtn")&&inFest()){live=true;t=Math.floor(nowT());day=dayOfT(t);render()}
+});
+$("#slider").addEventListener("input",e=>{live=false;t=+e.target.value;renderAgora()});
+$("#q").addEventListener("input",renderBusca);
+function scrollGrid(){const w=$(".gridwrap"),n=nowT(),[a,b]=range(day);w.scrollTop=(n>=a&&n<=b)?Math.max(0,(n-a)/60*PX-120):0}
+
+/* avisos dentro do app */
+let alertOn=load("alertOn",true);
+let alerted=new Set(load("alerted",[]));
+const showAlert=(x,demo)=>{
+  const mins=Math.max(1,Math.round(x.s-nowT()));
+  const el=document.createElement("div");el.className="al";el.style.setProperty("--c",x.st.c);el.setAttribute("role","alert");
+  el.innerHTML=`<div class="c"></div><div><p>${demo?"Exemplo · ":""}${demo?"Em 30 min":"Em "+mins+" min"} no ${esc(x.st.name)}, às ${hm(x.s)}</p><b>${esc(label(x.name))}</b><div class="tbtns"><button class="btn pri" data-go="${x.s}" data-close>Quem toca junto</button><button class="btn" data-close>Ok</button></div></div>`;
+  $("#alerts").appendChild(el);
+  try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
+};
+function checkAlerts(){
+  if(!alertOn)return;
+  const n=nowT();
+  for(const x of SETS){
+    if(favs.has(x.id)&&!alerted.has(x.id)&&x.s-n>0&&x.s-n<=30){alerted.add(x.id);showAlert(x,false)}
+  }
+  save("alerted",[...alerted]);
+}
+$("#alertOn").checked=alertOn;
+$("#alertOn").addEventListener("change",e=>{alertOn=e.target.checked;save("alertOn",alertOn);checkAlerts()});
+$("#demoBtn").addEventListener("click",()=>{const f=SETS.filter(x=>favs.has(x.id)).sort((a,b)=>a.s-b.s)[0]||SETS.find(x=>x.name==="ALOK");showAlert(f,true)});
+$("#alerts").addEventListener("click",e=>{if(e.target.closest("[data-close]"))e.target.closest(".al").remove()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkAlerts()});
+
+/* agenda (.ics) com alarme de 30 min */
+const embedded=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+const icsDate=m=>new Date(BASE+m*6e4).toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"");
+const icsTxt=v=>String(v).replace(/[\\;,]/g,c=>"\\"+c);
+function buildIcs(list){
+  const L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Horarios UP//PT-BR","CALSCALE:GREGORIAN","METHOD:PUBLISH"];
+  const stamp=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"");
+  for(const x of list){
+    L.push("BEGIN:VEVENT","UID:"+x.id+"@horarios-up","DTSTAMP:"+stamp,"DTSTART:"+icsDate(x.s),"DTEND:"+icsDate(x.e),
+      "SUMMARY:"+icsTxt(label(x.name)+" ("+x.st.name+")"),"LOCATION:"+icsTxt("Universo Paralello - "+x.st.name),
+      "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+icsTxt(label(x.name)+" em 30 min no "+x.st.name),"TRIGGER:-PT30M","END:VALARM","END:VEVENT");
+  }
+  L.push("END:VCALENDAR");return L.join("\r\n");
+}
+let exported=new Set(load("exported",[]));
+const favList=()=>SETS.filter(x=>favs.has(x.id)).sort((a,b)=>a.s-b.s);
+function updateIcsUi(){
+  const all=favList(),nw=all.filter(x=>!exported.has(x.id)),b=$("#icsBtn"),a=$("#icsAll"),t=$("#icsNote");
+  const pl=n=>n+(n>1?" sets":" set");
+  b.textContent=!all.length?"Adicionar à agenda":nw.length?(exported.size?`Adicionar ${pl(nw.length)} ${nw.length>1?"novos":"novo"}`:`Adicionar ${pl(nw.length)} à agenda`):"Favoritos já na agenda";
+  a.hidden=embedded||!all.length||nw.length===all.length;
+  if(embedded){b.disabled=true;t.textContent="O botão de agenda funciona na versão instalada no celular. Aqui no Claude o download é bloqueado.";return}
+  b.disabled=!nw.length;
+  t.textContent=all.length?"Cria um evento por set, com alarme 30 min antes. Toca mesmo com o celular bloqueado e sem internet. O botão só envia o que ainda não foi para a agenda, para não duplicar.":"Marque favoritos com ★ para enviar à agenda.";
+}
+function sendIcs(list){
+  if(!list.length||embedded)return;
+  const url=URL.createObjectURL(new Blob([buildIcs(list)],{type:"text/calendar;charset=utf-8"}));
+  const a=document.createElement("a");a.href=url;a.download="universo-paralello-favoritos.ics";document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+  for(const x of list)exported.add(x.id);save("exported",[...exported]);updateIcsUi();
+}
+$("#icsBtn").addEventListener("click",()=>sendIcs(favList().filter(x=>!exported.has(x.id))));
+$("#icsAll").addEventListener("click",()=>sendIcs(favList()));
+if(live)day=dayOfT(t);
+render();
+checkAlerts();
+if(!embedded&&"serviceWorker" in navigator){try{navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}}
+const tick=setInterval(()=>{checkAlerts();if(view==="agora"&&live)renderAgora();if(view==="grade"){const nl=document.querySelector(".nowline");const n=nowT(),[a]=range(day);const c=document.querySelector(".col");if(nl&&c)nl.style.top=(c.offsetTop+(n-a)/60*PX)+"px"}},30000);
+}
+</script>
+</body>
+</html>
