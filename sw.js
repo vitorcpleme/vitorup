@@ -1,6 +1,6 @@
 /* Guarda o app no celular para funcionar sem internet.
    Ao publicar uma nova versão dos horários, troque o número abaixo. */
-const VERSAO = "up-v1";
+const VERSAO = "up-v3";
 const ARQUIVOS = ["./", "./index.html", "./manifest.webmanifest", "./icon-180.png", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {
