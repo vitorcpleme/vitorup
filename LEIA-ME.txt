@@ -1,0 +1,14 @@
+Horários UP — atualização de 18/12/2026
+
+O que mudou
+- Programação dos 7 palcos: Main Floor, Beach Club, 303, Tropikalien, Chill Out, Palco Paralello e Art Boat.
+- Base: timetables oficiais de 18/12 (Raves no Brasil, a partir do app oficial do UP).
+- Saíram os palcos de teste e a faixa vermelha de "versão de teste".
+- As fontes só trazem o início de cada set. O fim é o início do set seguinte; quando há pausa longa (mais de 3 h), o app estima 1h30 (2h no Art Boat).
+- O service worker tem cache novo (horarios-up-2026-12-18) e busca a página na rede primeiro; sem internet, abre a cópia salva.
+
+Como subir no GitHub
+1. No repositório, clique em "Add file" > "Upload files".
+2. Arraste todos os arquivos deste zip (não a pasta) e confirme o commit.
+3. Se quiser manter os ícones atuais, não envie os arquivos icon-*.png.
+4. No celular, abra o app uma vez com internet para ele baixar a versão nova.
